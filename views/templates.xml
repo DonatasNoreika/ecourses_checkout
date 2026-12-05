@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- 1. Viena forma naujam pirkėjui: vardas, el. paštas, šalis, slaptažodis -->
+    <template id="register" name="Pirkėjo registracija (ecourses)">
+        <t t-call="website_sale.checkout_layout">
+            <t t-set="show_navigation_button" t-value="False"/>
+            <t t-set="oe_structure">
+                <div class="oe_structure" id="oe_structure_ecourses_checkout_register_1"/>
+            </t>
+
+            <h3 class="mb-2">Jūsų duomenys</h3>
+            <p class="text-muted mb-3">
+                Sukursime jums paskyrą: per ją pasieksite įsigytus kursus bet kada ir bet kuriame įrenginyje.
+            </p>
+            <p class="mb-4">
+                Jau turite paskyrą? <a t-att-href="login_url" class="fw-bold">Prisijunkite</a>
+            </p>
+
+            <div t-if="error_message" class="alert alert-danger" role="alert">
+                <t t-out="error_message"/>
+                <t t-if="errors.get('email') and values.get('email')">
+                    <a t-att-href="login_url" class="alert-link ms-1">Prisijungti</a>
+                    <t t-if="show_reset_password">
+                        · <a t-att-href="reset_password_url" class="alert-link">Pamiršote slaptažodį?</a>
+                    </t>
+                </t>
+            </div>
+
+            <form action="/shop/register" method="post" class="oe_signup_form o_ecourses_register_form"
+                  style="max-width: none; margin: 0;">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"
+                       t-nocache="The csrf token must always be up to date."/>
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <label class="col-form-label" for="ec_name">Vardas ir pavardė</label>
+                        <input id="ec_name" type="text" name="name" required="required" autocomplete="name"
+                               t-att-value="values.get('name')"
+                               t-attf-class="form-control #{errors.get('name') and 'is-invalid' or ''}"/>
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label class="col-form-label" for="ec_email">El. paštas</label>
+                        <input id="ec_email" type="email" name="email" required="required" autocomplete="email"
+                               autocapitalize="off"
+                               t-att-value="values.get('email')"
+                               t-attf-class="form-control #{errors.get('email') and 'is-invalid' or ''}"/>
+                        <small class="form-text text-muted">Juo prisijungsite ir gausite sąskaitą.</small>
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label class="col-form-label" for="ec_password">Slaptažodis</label>
+                        <input id="ec_password" type="password" name="password" required="required"
+                               autocomplete="new-password"
+                               t-att-minlength="password_minlength or None"
+                               t-attf-class="form-control #{errors.get('password') and 'is-invalid' or ''}"/>
+                        <small t-if="password_minlength" class="form-text text-muted">
+                            Bent <t t-out="password_minlength"/> simbolių.
+                        </small>
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label class="col-form-label" for="ec_country">Šalis</label>
+                        <select id="ec_country" name="country_id" required="required" autocomplete="country"
+                                t-attf-class="form-select #{errors.get('country_id') and 'is-invalid' or ''}">
+                            <option value="">Pasirinkite šalį…</option>
+                            <t t-foreach="countries" t-as="c">
+                                <option t-att-value="c.id" t-att-selected="c.id == country.id">
+                                    <t t-out="c.name"/>
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+                </div>
+                <div class="oe_login_buttons d-grid mt-2">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        Tęsti į apmokėjimą <i class="fa fa-angle-right ms-2"/>
+                    </button>
+                </div>
+                <p class="small text-muted mt-3 mb-0">
+                    Apmokėsite kitame žingsnyje. Prieigą prie kurso gausite iškart po apmokėjimo.
+                </p>
+            </form>
+        </t>
+    </template>
+
+    <!-- 2. Sąskaitos adresas skaitmeninėms prekėms: tik vardas, el. paštas, šalis.
+         Laukai paslepiami (d-none), o ne pašalinami, nes standartinis address.js juos naudoja. -->
+    <template id="address_short_digital" inherit_id="website_sale.address"
+              name="Trumpas adresas skaitmeninėms prekėms (ecourses)">
+        <xpath expr="//div[@id='div_phone']" position="attributes">
+            <attribute name="class"/>
+            <attribute name="t-attf-class">col-lg-6 mb-2 #{ecourses_short_address and 'd-none' or ''}</attribute>
+        </xpath>
+        <xpath expr="//div[@id='div_street']" position="attributes">
+            <attribute name="class"/>
+            <attribute name="t-attf-class">col-lg-12 mb-2 #{ecourses_short_address and 'd-none' or ''}</attribute>
+        </xpath>
+        <xpath expr="//div[@id='div_street2']" position="attributes">
+            <attribute name="class"/>
+            <attribute name="t-attf-class">col-lg-12 mb-2 #{ecourses_short_address and 'd-none' or ''}</attribute>
+        </xpath>
+        <xpath expr="(//div[@id='div_zip'])[1]" position="attributes">
+            <attribute name="class"/>
+            <attribute name="t-attf-class">col-md-4 mb-2 #{ecourses_short_address and 'd-none' or ''}</attribute>
+        </xpath>
+        <xpath expr="(//div[@id='div_zip'])[2]" position="attributes">
+            <attribute name="class"/>
+            <attribute name="t-attf-class">col-md-4 mb-2 #{ecourses_short_address and 'd-none' or ''}</attribute>
+        </xpath>
+        <xpath expr="//div[@id='div_city']" position="attributes">
+            <attribute name="class"/>
+            <attribute name="t-attf-class">col-md-8 mb-2 #{ecourses_short_address and 'd-none' or ''}</attribute>
+        </xpath>
+        <xpath expr="//div[@id='div_state']" position="attributes">
+            <attribute name="class"/>
+            <attribute name="t-attf-class">col-lg-6 mb-2 #{ecourses_short_address and 'd-none' or ''}</attribute>
+        </xpath>
+    </template>
+
+</odoo>
