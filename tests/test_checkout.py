@@ -162,6 +162,9 @@ class TestEcoursesCheckout(HttpCase):
             'name': 'Ona Onaitė', 'email': 'ona@example.com', 'country_id': self.lithuania.id,
             'address_type': 'billing', 'partner_id': user.partner_id.id,
             'required_fields': 'name,country_id',
+            # Naršyklė siunčia ir šį paslėptą lauką (vienas adresas sąskaitai ir pristatymui).
+            'use_delivery_as_billing': re.search(
+                r'name="use_delivery_as_billing"\s+value="([^"]*)"', form.text).group(1),
         })
         result = json.loads(submit.text)
         self.assertNotIn('invalid_fields', result, result)

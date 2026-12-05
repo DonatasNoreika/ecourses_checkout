@@ -8,7 +8,7 @@ Supaprastina kursų pirkimą Odoo 18 svetainėje.
 * Kai krepšelyje tik paslaugos (kursai, projektai), sąskaitai reikia tik vardo, el. pašto ir šalies.
 * Po sėkmingo mokėjimo užsakymas patvirtinamas ir dalyvis įrašomas į kursą iškart, net jei pirkėjas uždarė naršyklę, o laiško klaida nebestabdo prieigos.
 """,
-    'version': '18.0.1.0.0',
+    'version': '18.0.1.0.1',
     'category': 'Website/Website',
     'author': 'ecourses.lt',
     'license': 'LGPL-3',

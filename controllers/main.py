@@ -176,10 +176,14 @@ class EcoursesCheckout(WebsiteSale):
             return set(DIGITAL_BILLING_FIELDS)
         return super()._get_mandatory_billing_address_fields(country_sudo)
 
+    def _get_mandatory_delivery_address_fields(self, country_sudo):
+        # Forma „Jūsų adresas“ dažniausiai siunčiama su use_delivery_as_billing=True (vienas adresas
+        # sąskaitai ir pristatymui), tada Odoo tikrina ir pristatymo laukus. Kursams pristatymo nėra.
+        if request.website._ecourses_is_digital_cart():
+            return set(DIGITAL_BILLING_FIELDS)
+        return super()._get_mandatory_delivery_address_fields(country_sudo)
+
     def _prepare_address_form_values(self, order_sudo, partner_sudo, *args, **kwargs):
         values = super()._prepare_address_form_values(order_sudo, partner_sudo, *args, **kwargs)
-        values['ecourses_short_address'] = (
-            bool(order_sudo.order_line) and order_sudo.only_services
-            and values.get('address_type') == 'billing'
-        )
+        values['ecourses_short_address'] = bool(order_sudo.order_line) and order_sudo.only_services
         return values
